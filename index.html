@@ -10,9 +10,24 @@
 </head>
 <body>
   // //Ro59uxsWBvmYcFYc
+    <div id="authGate" class="auth-gate">
+        <div class="auth-card">
+            <h2>Administrator Login</h2>
+            <input type="email" id="authEmail"
+                placeholder="Admin email" autocomplete="email">
+            <input type="password" id="authPassword"
+                placeholder="Password" autocomplete="current-password">
+            <button class="success" type="button" onclick="loginAdmin()">
+                Sign In
+            </button>
+            <p id="authMessage" role="alert"></p>
+        </div>
+    </div>
+
     <header>
         <h1>Warehouse Manpower Management</h1>
         <p>Employee Deployment and Rotation System</p>
+        <button type="button" onclick="logoutAdmin()">Sign Out</button>
     </header>
 
     <main>

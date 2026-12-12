@@ -8,16 +8,91 @@ const SUPABASE_CONFIG = window.SUPABASE_CONFIG || {};
 let queues = { men: [], women: [] };
 let onDuty = [];
 let history = [];
+const AUTH_SESSION_KEY = "rgs-admin-session";
+let adminSession = JSON.parse(
+    localStorage.getItem(AUTH_SESSION_KEY) || "null"
+);
+
+
+async function loginAdmin() {
+    const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPassword").value;
+    const message = document.getElementById("authMessage");
+
+    message.textContent = "";
+
+    if (!email || !password) {
+        message.textContent = "Enter your email and password.";
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `${SUPABASE_CONFIG.url}/auth/v1/token?grant_type=password`,
+            {
+                method: "POST",
+                headers: {
+                    apikey: SUPABASE_CONFIG.anonKey,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ email, password })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.msg || result.error_description || "Login failed.");
+        }
+
+        adminSession = {
+            access_token: result.access_token,
+            refresh_token: result.refresh_token,
+            expires_at: result.expires_at
+        };
+        localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(adminSession));
+        document.getElementById("authPassword").value = "";
+        await unlockApplication();
+    } catch (error) {
+        message.textContent = error.message;
+    }
+}
+
+
+async function logoutAdmin() {
+    localStorage.removeItem(AUTH_SESSION_KEY);
+    adminSession = null;
+    location.reload();
+}
+
+
+async function unlockApplication() {
+    if (!adminSession?.access_token) return;
+
+    if (
+        adminSession.expires_at &&
+        Date.now() >= adminSession.expires_at * 1000
+    ) {
+        localStorage.removeItem(AUTH_SESSION_KEY);
+        adminSession = null;
+        return;
+    }
+
+    document.getElementById("authGate").classList.add("hidden");
+    await initializeDatabase();
+}
 
 
 async function supabaseRequest(path, options = {}) {
+    const accessToken = adminSession?.access_token;
+
     const response = await fetch(
         `${SUPABASE_CONFIG.url}/rest/v1/${path}`,
         {
             ...options,
             headers: {
                 apikey: SUPABASE_CONFIG.anonKey,
-                Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`,
+                Authorization: `Bearer ${accessToken || SUPABASE_CONFIG.anonKey}`,
                 "Content-Type": "application/json",
                 ...(options.headers || {})
             }
@@ -80,7 +155,7 @@ async function initializeDatabase() {
     onDuty = JSON.parse(localStorage.getItem("onDuty")) || [];
     history = JSON.parse(localStorage.getItem("history")) || [];
 
-    if (SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey) {
+    if (SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey && adminSession) {
         try {
             const sharedState = await readSharedState();
 
@@ -565,4 +640,4 @@ setInterval(renderOnDuty, 1000);
 
 // Initialize the system
 
-initializeDatabase();
+unlockApplication();

@@ -6,24 +6,28 @@ create table if not exists public.app_state (
 
 alter table public.app_state enable row level security;
 
--- Replace these permissive policies with authenticated-user policies before
--- deploying to production.
-grant usage on schema public to anon, authenticated;
+revoke all on table public.app_state from anon;
+grant usage on schema public to authenticated;
 grant select, insert, update, delete on table public.app_state
-    to anon, authenticated;
+    to authenticated;
 
 drop policy if exists "allow public read app state" on public.app_state;
-create policy "allow public read app state"
+drop policy if exists "allow public write app state" on public.app_state;
+drop policy if exists "allow authenticated read app state" on public.app_state;
+drop policy if exists "allow authenticated write app state" on public.app_state;
+
+create policy "allow authenticated read app state"
     on public.app_state
     for select
-    using (true);
+    to authenticated
+    using (auth.uid() is not null);
 
-drop policy if exists "allow public write app state" on public.app_state;
-create policy "allow public write app state"
+create policy "allow authenticated write app state"
     on public.app_state
     for all
-    using (true)
-    with check (true);
+    to authenticated
+    using (auth.uid() is not null)
+    with check (auth.uid() is not null);
 
 create or replace function public.save_app_state(p_key text, p_data jsonb)
 returns void
@@ -39,4 +43,6 @@ as $$
 $$;
 
 grant execute on function public.save_app_state(text, jsonb)
-    to anon, authenticated;
+    to authenticated;
+revoke execute on function public.save_app_state(text, jsonb)
+    from public, anon;

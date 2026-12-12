@@ -11,6 +11,42 @@ body {
     color: #1e293b;
 }
 
+.auth-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    background: #0f172a;
+}
+
+.auth-gate.hidden {
+    display: none;
+}
+
+.auth-card {
+    width: min(380px, calc(100% - 40px));
+    padding: 30px;
+    border-radius: 10px;
+    background: white;
+    box-shadow: 0 10px 30px #00000030;
+}
+
+.auth-card h2 {
+    margin-bottom: 18px;
+}
+
+.auth-card input,
+.auth-card button {
+    width: 100%;
+}
+
+#authMessage {
+    min-height: 20px;
+    margin-top: 10px;
+    color: #dc2626;
+}
+
 header {
     background: #0f172a;
     color: white;
