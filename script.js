@@ -456,9 +456,8 @@ function deployEmployees() {
     }
 
     if (customStartValue &&
-        (!Number.isFinite(customStartTime) ||
-         customStartTime > Date.now())) {
-        alert("Enter a valid duty start time that is not in the future.");
+        !Number.isFinite(customStartTime)) {
+        alert("Enter a valid duty start time.");
         return;
     }
 
@@ -869,7 +868,10 @@ function renderOnDuty() {
 
     onDuty.forEach(employee => {
 
-        const elapsed = Date.now() - employee.timeIn;
+        const scheduled = employee.timeIn > Date.now();
+        const elapsed = scheduled
+            ? 0
+            : Date.now() - employee.timeIn;
 
         table.innerHTML += `
             <tr>
@@ -893,7 +895,9 @@ function renderOnDuty() {
 
                 <td>
                     <span class="badge working">
-                        ${formatDuration(elapsed)}
+                        ${scheduled
+                            ? `Scheduled in ${formatDuration(employee.timeIn - Date.now())}`
+                            : formatDuration(elapsed)}
                     </span>
                 </td>
 
