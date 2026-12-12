@@ -59,13 +59,20 @@
             <button type="button" aria-label="Close navigation"
                 onclick="toggleNavigation()">&#10005;</button>
         </div>
-        <a href="#dashboard">Dashboard</a>
-        <a href="#register">Register Employee</a>
-        <a href="#deploy">Deploy Employees</a>
-        <a href="#queues">Employee Queues</a>
-        <a href="#on-duty">Currently On Duty</a>
-        <a href="#suspended">Suspended Employees</a>
-        <a href="#history">Deployment History</a>
+        <button type="button" data-tab="dashboard" class="nav-tab active"
+            onclick="openTab('dashboard')">Dashboard</button>
+        <button type="button" data-tab="register" class="nav-tab"
+            onclick="openTab('register')">Register Employee</button>
+        <button type="button" data-tab="deploy" class="nav-tab"
+            onclick="openTab('deploy')">Deploy Employees</button>
+        <button type="button" data-tab="queues" class="nav-tab"
+            onclick="openTab('queues')">Employee Queues</button>
+        <button type="button" data-tab="on-duty" class="nav-tab"
+            onclick="openTab('on-duty')">Currently On Duty</button>
+        <button type="button" data-tab="suspended" class="nav-tab"
+            onclick="openTab('suspended')">Suspended Employees</button>
+        <button type="button" data-tab="history" class="nav-tab"
+            onclick="openTab('history')">Deployment History</button>
     </nav>
     <button id="navigationOverlay" class="navigation-overlay"
         type="button" aria-label="Close navigation"
@@ -73,7 +80,7 @@
 
     <main>
 
-        <div class="dashboard" id="dashboard">
+        <div class="dashboard app-tab active-tab" id="dashboard" data-tab-page>
             <div class="stat">
                 <p>Total Employees</p>
                 <h2 id="totalEmployees">0</h2>
@@ -95,7 +102,7 @@
             </div>
         </div>
 
-        <div class="panel" id="register">
+        <div class="panel app-tab" id="register" data-tab-page>
             <h2>Register Employee</h2>
 
             <input type="text" id="employeeName"
@@ -132,7 +139,7 @@
             </details>
         </div>
 
-        <div class="panel" id="deploy">
+        <div class="panel app-tab" id="deploy" data-tab-page>
             <h2>Deploy Employees</h2>
 
             <select id="deployGender">
@@ -156,9 +163,9 @@
             </button>
         </div>
 
-        <div class="queues" id="queues">
+        <div class="queues app-tab" id="queues" data-tab-page>
 
-            <div class="panel" id="on-duty">
+            <div class="panel">
                 <h2>Male Employee Queue</h2>
                 <table>
                     <thead>
@@ -173,7 +180,7 @@
                 </table>
             </div>
 
-            <div class="panel" id="history">
+            <div class="panel">
                 <h2>Female Employee Queue</h2>
                 <table>
                     <thead>
@@ -190,7 +197,7 @@
 
         </div>
 
-        <div class="panel">
+        <div class="panel app-tab" id="on-duty" data-tab-page>
             <h2>Currently On Duty</h2>
 
             <table>
@@ -210,24 +217,7 @@
             </table>
         </div>
 
-        <div class="panel" id="suspended">
-            <h2>Suspended Employees</h2>
-
-            <table>
-                <thead>
-                    <tr>
-                        <th>Employee</th>
-                        <th>Gender</th>
-                        <th>Reason</th>
-                        <th>Suspended At</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody id="suspendedTable"></tbody>
-            </table>
-        </div>
-
-        <div class="panel">
+        <div class="panel app-tab" id="history" data-tab-page>
             <h2>Deployment History</h2>
 
             <button onclick="exportHistory()">
@@ -247,6 +237,23 @@
                 </thead>
 
                 <tbody id="historyTable"></tbody>
+            </table>
+        </div>
+
+        <div class="panel app-tab" id="suspended" data-tab-page>
+            <h2>Suspended Employees</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Gender</th>
+                        <th>Reason</th>
+                        <th>Suspended At</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="suspendedTable"></tbody>
             </table>
         </div>
 

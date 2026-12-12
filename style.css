@@ -259,6 +259,44 @@ main {
     font-weight: 700;
 }
 
+.nav-tab {
+    display: block;
+    width: 100%;
+    margin: 4px 0;
+    padding: 13px 14px;
+    border-radius: 8px;
+    background: transparent;
+    color: #334155;
+    text-align: left;
+    font-weight: 700;
+}
+
+.nav-tab:hover {
+    background: #fef2f2;
+    color: var(--rg-red);
+}
+
+.nav-tab.active {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.app-tab {
+    display: none;
+}
+
+.app-tab.active-tab {
+    display: block;
+}
+
+.dashboard.app-tab.active-tab {
+    display: grid;
+}
+
+.queues.app-tab.active-tab {
+    display: grid;
+}
+
 .app-navigation a:hover {
     background: #fef2f2;
     color: var(--rg-red);

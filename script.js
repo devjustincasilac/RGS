@@ -84,18 +84,33 @@ function toggleNavigation() {
 }
 
 
-document.querySelectorAll(".app-navigation a").forEach(link => {
-    link.addEventListener("click", () => {
-        const navigation = document.getElementById("appNavigation");
-        const overlay = document.getElementById("navigationOverlay");
-        const toggle = document.querySelector(".menu-toggle");
+function openTab(tabName) {
+    const pages = document.querySelectorAll("[data-tab-page]");
+    const tabs = document.querySelectorAll(".nav-tab");
 
-        navigation.classList.remove("open");
-        overlay.classList.remove("open");
-        toggle.setAttribute("aria-expanded", "false");
-        toggle.setAttribute("aria-label", "Open navigation");
+    pages.forEach(page => {
+        page.classList.toggle("active-tab", page.id === tabName);
     });
-});
+
+    tabs.forEach(tab => {
+        tab.classList.toggle("active", tab.dataset.tab === tabName);
+    });
+
+    localStorage.setItem("rgs-active-tab", tabName);
+
+    const navigation = document.getElementById("appNavigation");
+    const overlay = document.getElementById("navigationOverlay");
+    const toggle = document.querySelector(".menu-toggle");
+
+    navigation.classList.remove("open");
+    overlay.classList.remove("open");
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-label", "Open navigation");
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+
 
 
 async function refreshAdminSession() {
@@ -1094,4 +1109,5 @@ setInterval(renderOnDuty, 1000);
 
 // Initialize the system
 
+openTab(localStorage.getItem("rgs-active-tab") || "dashboard");
 unlockApplication();
