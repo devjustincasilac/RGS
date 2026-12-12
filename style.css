@@ -134,6 +134,19 @@ header {
     gap: 10px;
 }
 
+.app-navigation {
+    display: flex;
+    flex-direction: column;
+}
+
+.drawer-signout {
+    margin-top: auto;
+    margin-bottom: 0;
+    background: #fff1f2;
+    color: var(--rg-red);
+    border: 1px solid #fecaca;
+}
+
 .current-user {
     max-width: 220px;
     overflow: hidden;
@@ -473,6 +486,35 @@ main {
 .stat h2 {
     font-size: 36px;
     margin-top: 10px;
+}
+
+.dashboard-name-list {
+    display: grid;
+    gap: 5px;
+    max-height: 180px;
+    overflow-y: auto;
+    margin-top: 12px;
+}
+
+.dashboard-name {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 9px;
+    border: 1px solid var(--rg-line);
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 12px;
+}
+
+.dashboard-name button {
+    margin: 0;
+    padding: 3px 6px;
+    background: transparent;
+    color: var(--rg-red);
+    font-size: 11px;
 }
 
 .stat:nth-child(2) {

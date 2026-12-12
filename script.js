@@ -1179,6 +1179,49 @@ function updateDashboard() {
 
     document.getElementById("onDutyCount").textContent =
         onDuty.length;
+
+    renderDashboardNames(
+        "availableMenNames",
+        queues.men
+    );
+
+    renderDashboardNames(
+        "availableWomenNames",
+        queues.women
+    );
+
+    renderDashboardNames(
+        "onDutyNames",
+        onDuty,
+        true
+    );
+}
+
+
+function renderDashboardNames(containerId, employees, showAssignment = false) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    if (!employees.length) {
+        container.innerHTML =
+            `<span class="dashboard-empty">No employees</span>`;
+        return;
+    }
+
+    container.innerHTML = employees.map(employee => `
+        <div class="dashboard-name">
+            <span>
+                ${escapeHTML(employee.name)}
+                ${showAssignment
+                    ? `<small> — ${escapeHTML(employee.truck || "Unassigned")}</small>`
+                    : ""}
+            </span>
+            <button type="button"
+                onclick="openEmployeeProfile('${employee.id}')">
+                View
+            </button>
+        </div>
+    `).join("");
 }
 
 

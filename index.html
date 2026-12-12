@@ -40,16 +40,13 @@
             </div>
         </div>
         <div class="account-menu">
-            <span id="currentUser" class="current-user">Account</span>
             <label class="avatar-button" title="Change account photo">
                 <img id="adminAvatar" class="admin-avatar"
                     src="" alt="Admin profile photo">
                 <input id="adminPhotoInput" type="file"
                     accept="image/*" onchange="uploadAdminPhoto(event)">
             </label>
-            <button class="logout-button" type="button" onclick="logoutAdmin()">
-                Sign Out
-            </button>
+            <span id="currentUser" class="current-user">Account</span>
         </div>
     </header>
 
@@ -73,6 +70,8 @@
             onclick="openTab('suspended')">Suspended Employees</button>
         <button type="button" data-tab="history" class="nav-tab"
             onclick="openTab('history')">Deployment History</button>
+        <button type="button" class="drawer-signout"
+            onclick="logoutAdmin()">Sign Out</button>
     </nav>
     <button id="navigationOverlay" class="navigation-overlay"
         type="button" aria-label="Close navigation"
@@ -89,16 +88,19 @@
             <div class="stat">
                 <p>Available Men</p>
                 <h2 id="availableMen">0</h2>
+                <div id="availableMenNames" class="dashboard-name-list"></div>
             </div>
 
             <div class="stat">
                 <p>Available Women</p>
                 <h2 id="availableWomen">0</h2>
+                <div id="availableWomenNames" class="dashboard-name-list"></div>
             </div>
 
             <div class="stat">
                 <p>Currently On Duty</p>
                 <h2 id="onDutyCount">0</h2>
+                <div id="onDutyNames" class="dashboard-name-list"></div>
             </div>
         </div>
 
