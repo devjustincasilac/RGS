@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warehouse Manpower Management</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  // //Ro59uxsWBvmYcFYc
+    <header>
+        <h1>Warehouse Manpower Management</h1>
+        <p>Employee Deployment and Rotation System</p>
+    </header>
+
+    <main>
+
+        <div class="dashboard">
+            <div class="stat">
+                <p>Total Employees</p>
+                <h2 id="totalEmployees">0</h2>
+            </div>
+
+            <div class="stat">
+                <p>Available Men</p>
+                <h2 id="availableMen">0</h2>
+            </div>
+
+            <div class="stat">
+                <p>Available Women</p>
+                <h2 id="availableWomen">0</h2>
+            </div>
+
+            <div class="stat">
+                <p>Currently On Duty</p>
+                <h2 id="onDutyCount">0</h2>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Register Employee</h2>
+
+            <input type="text" id="employeeName"
+                placeholder="Employee full name">
+
+            <select id="employeeGender">
+                <option value="men">Male</option>
+                <option value="women">Female</option>
+            </select>
+
+            <button onclick="addEmployee()">
+                Add Employee
+            </button>
+
+            <details>
+                <summary>Bulk Employee Registration</summary>
+                <p>Enter one employee name per line.</p>
+
+                <textarea id="bulkNames" rows="5"
+                    placeholder="John&#10;James&#10;Joe"></textarea>
+
+                <select id="bulkGender">
+                    <option value="men">Male</option>
+                    <option value="women">Female</option>
+                </select>
+
+                <button onclick="bulkAdd()">Add All</button>
+            </details>
+        </div>
+
+        <div class="panel">
+            <h2>Deploy Employees</h2>
+
+            <select id="deployGender">
+                <option value="men">Male Employees</option>
+                <option value="women">Female Employees</option>
+            </select>
+
+            <input type="number" id="deployCount"
+                min="1" value="1">
+
+            <input type="text" id="truckNumber"
+                placeholder="Truck Number / Assignment">
+
+            <input type="number" id="dutyHours"
+                min="0.1" step="0.1"
+                placeholder="Expected duty hours">
+
+            <button class="success" onclick="deployEmployees()">
+                Deploy Employees
+            </button>
+        </div>
+
+        <div class="queues">
+
+            <div class="panel">
+                <h2>Male Employee Queue</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Position</th>
+                            <th>Employee Name</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="menQueue"></tbody>
+                </table>
+            </div>
+
+            <div class="panel">
+                <h2>Female Employee Queue</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Position</th>
+                            <th>Employee Name</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="womenQueue"></tbody>
+                </table>
+            </div>
+
+        </div>
+
+        <div class="panel">
+            <h2>Currently On Duty</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Gender</th>
+                        <th>Assignment</th>
+                        <th>Time In</th>
+                        <th>Expected Time Out</th>
+                        <th>Elapsed Time</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="onDutyTable"></tbody>
+            </table>
+        </div>
+
+        <div class="panel">
+            <h2>Deployment History</h2>
+
+            <button onclick="exportHistory()">
+                Export to CSV
+            </button>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Assignment</th>
+                        <th>Time In</th>
+                        <th>Time Out</th>
+                        <th>Duration</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historyTable"></tbody>
+            </table>
+        </div>
+
+    </main>
+
+    <footer>
+        Warehouse Manpower Management System
+    </footer>
+
+    <script src="supabase-config.js"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>
