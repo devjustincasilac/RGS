@@ -8,6 +8,7 @@ const SUPABASE_CONFIG = window.SUPABASE_CONFIG || {};
 let queues = { men: [], women: [] };
 let onDuty = [];
 let history = [];
+let adminPhotos = {};
 const AUTH_SESSION_KEY = "rgs-admin-session";
 let adminSession = JSON.parse(
     localStorage.getItem(AUTH_SESSION_KEY) || "null"
@@ -48,7 +49,8 @@ async function loginAdmin() {
         adminSession = {
             access_token: result.access_token,
             refresh_token: result.refresh_token,
-            expires_at: result.expires_at
+            expires_at: result.expires_at,
+            email: email
         };
         localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(adminSession));
         document.getElementById("authPassword").value = "";
@@ -123,7 +125,8 @@ async function refreshAdminSession() {
     adminSession = {
         access_token: result.access_token,
         refresh_token: result.refresh_token,
-        expires_at: result.expires_at
+        expires_at: result.expires_at,
+        email: adminSession.email || null
     };
     localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(adminSession));
 }
@@ -145,6 +148,11 @@ async function unlockApplication() {
                 "Your session expired. Sign in again.";
             return;
         }
+    }
+
+    const currentUser = document.getElementById("currentUser");
+    if (currentUser) {
+        currentUser.textContent = adminSession.email || "Signed in";
     }
 
     document.getElementById("authGate").classList.add("hidden");
@@ -182,6 +190,7 @@ function saveDataToLocalStorage() {
     localStorage.setItem("queues", JSON.stringify(queues));
     localStorage.setItem("onDuty", JSON.stringify(onDuty));
     localStorage.setItem("history", JSON.stringify(history));
+    localStorage.setItem("adminPhotos", JSON.stringify(adminPhotos));
 }
 
 
@@ -197,7 +206,7 @@ async function saveData() {
                 },
                 body: JSON.stringify([{
                     key: STATE_KEY,
-                    data: { queues, onDuty, history }
+                    data: { queues, onDuty, history, adminPhotos }
                 }])
             });
         } catch (error) {
@@ -226,6 +235,7 @@ async function initializeDatabase() {
     };
     onDuty = JSON.parse(localStorage.getItem("onDuty")) || [];
     history = JSON.parse(localStorage.getItem("history")) || [];
+    adminPhotos = JSON.parse(localStorage.getItem("adminPhotos")) || {};
 
     if (SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey && adminSession) {
         try {
@@ -235,7 +245,9 @@ async function initializeDatabase() {
                 queues = sharedState.queues || { men: [], women: [] };
                 onDuty = sharedState.onDuty || [];
                 history = sharedState.history || [];
+                adminPhotos = sharedState.adminPhotos || {};
                 saveDataToLocalStorage();
+                renderAdminAvatar();
             } else {
                 await supabaseRequest("app_state?on_conflict=key", {
                     method: "POST",
@@ -244,7 +256,7 @@ async function initializeDatabase() {
                     },
                     body: JSON.stringify([{
                         key: STATE_KEY,
-                        data: { queues, onDuty, history }
+                        data: { queues, onDuty, history, adminPhotos }
                     }])
                 });
             }
@@ -262,7 +274,9 @@ async function initializeDatabase() {
                 queues = sharedState.queues || { men: [], women: [] };
                 onDuty = sharedState.onDuty || [];
                 history = sharedState.history || [];
+                adminPhotos = sharedState.adminPhotos || {};
                 saveDataToLocalStorage();
+                renderAdminAvatar();
                 updateSystem();
             } catch (error) {
                 console.error("Could not refresh shared database state:", error);
@@ -295,9 +309,59 @@ function escapeHTML(value) {
 }
 
 
+function readImageFile(file) {
+    return new Promise((resolve, reject) => {
+        if (!file) {
+            resolve("");
+            return;
+        }
+
+        if (!file.type.startsWith("image/")) {
+            reject(new Error("Please select an image file."));
+            return;
+        }
+
+        if (file.size > 1024 * 1024) {
+            reject(new Error("Photo must be 1 MB or smaller."));
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("Could not read the photo."));
+        reader.readAsDataURL(file);
+    });
+}
+
+
+function renderAdminAvatar() {
+    const avatar = document.getElementById("adminAvatar");
+    if (!avatar) return;
+
+    const email = adminSession?.email;
+    avatar.src = (email && adminPhotos[email]) ||
+        "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' rx='24' fill='%23e5e7eb'/%3E%3Ccircle cx='24' cy='19' r='8' fill='%2364748b'/%3E%3Cpath d='M10 44c2-9 8-13 14-13s12 4 14 13' fill='%2364748b'/%3E%3C/svg%3E";
+}
+
+
+async function uploadAdminPhoto(event) {
+    try {
+        const photo = await readImageFile(event.target.files[0]);
+        if (!photo || !adminSession?.email) return;
+
+        adminPhotos[adminSession.email] = photo;
+        renderAdminAvatar();
+        await saveData();
+    } catch (error) {
+        alert(error.message);
+        event.target.value = "";
+    }
+}
+
+
 // Register employee
 
-function addEmployee() {
+async function addEmployee() {
 
     const name = document.getElementById("employeeName").value.trim();
     const gender = document.getElementById("employeeGender").value;
@@ -307,13 +371,24 @@ function addEmployee() {
         return;
     }
 
-    queues[gender].push({
-        id: createId(),
-        name: name,
-        gender: gender
-    });
+    try {
+        const photo = await readImageFile(
+            document.getElementById("employeePhoto").files[0]
+        );
+
+        queues[gender].push({
+            id: createId(),
+            name: name,
+            gender: gender,
+            photo: photo
+        });
+    } catch (error) {
+        alert(error.message);
+        return;
+    }
 
     document.getElementById("employeeName").value = "";
+    document.getElementById("employeePhoto").value = "";
 
     updateSystem();
 }
@@ -425,7 +500,8 @@ function completeDuty(id) {
     queues[employee.gender].push({
         id: employee.id,
         name: employee.name,
-        gender: employee.gender
+        gender: employee.gender,
+        photo: employee.photo || ""
     });
 
     updateSystem();
@@ -501,7 +577,14 @@ function renderQueue(gender, tableId) {
 
                 <td>${index + 1}</td>
 
-                <td>${escapeHTML(employee.name)}</td>
+                <td>
+                    <div class="employee-cell">
+                        ${employee.photo
+                            ? `<img class="employee-avatar" src="${employee.photo}" alt="">`
+                            : ""}
+                        <span>${escapeHTML(employee.name)}</span>
+                    </div>
+                </td>
 
                 <td>
                     <span class="badge ${index === 0 ? "next" : "available"}">
@@ -552,7 +635,14 @@ function renderOnDuty() {
         table.innerHTML += `
             <tr>
 
-                <td>${escapeHTML(employee.name)}</td>
+                <td>
+                    <div class="employee-cell">
+                        ${employee.photo
+                            ? `<img class="employee-avatar" src="${employee.photo}" alt="">`
+                            : ""}
+                        <span>${escapeHTML(employee.name)}</span>
+                    </div>
+                </td>
 
                 <td>${employee.gender === "men" ? "Male" : "Female"}</td>
 
@@ -609,7 +699,14 @@ function renderHistory() {
         table.innerHTML += `
             <tr>
 
-                <td>${escapeHTML(employee.name)}</td>
+                <td>
+                    <div class="employee-cell">
+                        ${employee.photo
+                            ? `<img class="employee-avatar" src="${employee.photo}" alt="">`
+                            : ""}
+                        <span>${escapeHTML(employee.name)}</span>
+                    </div>
+                </td>
 
                 <td>${escapeHTML(employee.truck)}</td>
 

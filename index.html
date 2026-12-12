@@ -39,9 +39,18 @@
                     alt="RGServe General Services Corporation">
             </div>
         </div>
-        <button class="logout-button" type="button" onclick="logoutAdmin()">
-            Sign Out
-        </button>
+        <div class="account-menu">
+            <span id="currentUser" class="current-user">Account</span>
+            <label class="avatar-button" title="Change account photo">
+                <img id="adminAvatar" class="admin-avatar"
+                    src="" alt="Admin profile photo">
+                <input id="adminPhotoInput" type="file"
+                    accept="image/*" onchange="uploadAdminPhoto(event)">
+            </label>
+            <button class="logout-button" type="button" onclick="logoutAdmin()">
+                Sign Out
+            </button>
+        </div>
     </header>
 
     <nav id="appNavigation" class="app-navigation" aria-label="Main navigation">
@@ -90,6 +99,12 @@
 
             <input type="text" id="employeeName"
                 placeholder="Employee full name">
+
+            <label class="photo-upload" for="employeePhoto">
+                Employee photo
+                <input type="file" id="employeePhoto"
+                    accept="image/*">
+            </label>
 
             <select id="employeeGender">
                 <option value="men">Male</option>
