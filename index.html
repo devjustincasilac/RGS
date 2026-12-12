@@ -64,6 +64,7 @@
         <a href="#deploy">Deploy Employees</a>
         <a href="#queues">Employee Queues</a>
         <a href="#on-duty">Currently On Duty</a>
+        <a href="#suspended">Suspended Employees</a>
         <a href="#history">Deployment History</a>
     </nav>
     <button id="navigationOverlay" class="navigation-overlay"
@@ -208,6 +209,23 @@
                 </thead>
 
                 <tbody id="onDutyTable"></tbody>
+            </table>
+        </div>
+
+        <div class="panel" id="suspended">
+            <h2>Suspended Employees</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Gender</th>
+                        <th>Reason</th>
+                        <th>Suspended At</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="suspendedTable"></tbody>
             </table>
         </div>
 

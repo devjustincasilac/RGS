@@ -8,6 +8,7 @@ const SUPABASE_CONFIG = window.SUPABASE_CONFIG || {};
 let queues = { men: [], women: [] };
 let onDuty = [];
 let history = [];
+let suspended = [];
 let adminPhotos = {};
 const AUTH_SESSION_KEY = "rgs-admin-session";
 let adminSession = JSON.parse(
@@ -190,6 +191,7 @@ function saveDataToLocalStorage() {
     localStorage.setItem("queues", JSON.stringify(queues));
     localStorage.setItem("onDuty", JSON.stringify(onDuty));
     localStorage.setItem("history", JSON.stringify(history));
+    localStorage.setItem("suspended", JSON.stringify(suspended));
     localStorage.setItem("adminPhotos", JSON.stringify(adminPhotos));
 }
 
@@ -206,7 +208,7 @@ async function saveData() {
                 },
                 body: JSON.stringify([{
                     key: STATE_KEY,
-                    data: { queues, onDuty, history, adminPhotos }
+                    data: { queues, onDuty, history, suspended, adminPhotos }
                 }])
             });
         } catch (error) {
@@ -235,6 +237,7 @@ async function initializeDatabase() {
     };
     onDuty = JSON.parse(localStorage.getItem("onDuty")) || [];
     history = JSON.parse(localStorage.getItem("history")) || [];
+    suspended = JSON.parse(localStorage.getItem("suspended")) || [];
     adminPhotos = JSON.parse(localStorage.getItem("adminPhotos")) || {};
 
     if (SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey && adminSession) {
@@ -245,6 +248,7 @@ async function initializeDatabase() {
                 queues = sharedState.queues || { men: [], women: [] };
                 onDuty = sharedState.onDuty || [];
                 history = sharedState.history || [];
+                suspended = sharedState.suspended || [];
                 adminPhotos = sharedState.adminPhotos || {};
                 saveDataToLocalStorage();
                 renderAdminAvatar();
@@ -256,7 +260,7 @@ async function initializeDatabase() {
                     },
                     body: JSON.stringify([{
                         key: STATE_KEY,
-                        data: { queues, onDuty, history, adminPhotos }
+                        data: { queues, onDuty, history, suspended, adminPhotos }
                     }])
                 });
             }
@@ -274,6 +278,7 @@ async function initializeDatabase() {
                 queues = sharedState.queues || { men: [], women: [] };
                 onDuty = sharedState.onDuty || [];
                 history = sharedState.history || [];
+                suspended = sharedState.suspended || [];
                 adminPhotos = sharedState.adminPhotos || {};
                 saveDataToLocalStorage();
                 renderAdminAvatar();
@@ -524,6 +529,100 @@ function removeEmployee(gender, id) {
 }
 
 
+function fileIR(gender, id) {
+    const employee = queues[gender].find(item => item.id === id);
+    if (!employee) return;
+
+    const reason = prompt(
+        `Enter the IR violation for ${employee.name}:`
+    );
+
+    if (!reason || !reason.trim()) return;
+
+    employee.irs = employee.irs || [];
+    employee.irs.unshift({
+        reason: reason.trim(),
+        createdAt: Date.now()
+    });
+
+    updateSystem();
+}
+
+
+function suspendEmployee(gender, id) {
+    const index = queues[gender].findIndex(employee => employee.id === id);
+    if (index === -1) return;
+
+    const employee = queues[gender].splice(index, 1)[0];
+    const reason = prompt(
+        `Enter the suspension reason for ${employee.name}:`
+    );
+
+    if (!reason || !reason.trim()) {
+        queues[gender].splice(index, 0, employee);
+        return;
+    }
+
+    employee.suspendedReason = reason.trim();
+    employee.suspendedAt = Date.now();
+    suspended.unshift(employee);
+    updateSystem();
+}
+
+
+function reinstateEmployee(id) {
+    const index = suspended.findIndex(employee => employee.id === id);
+    if (index === -1) return;
+
+    const employee = suspended.splice(index, 1)[0];
+    employee.suspendedReason = "";
+    employee.suspendedAt = null;
+    queues[employee.gender].push(employee);
+    updateSystem();
+}
+
+
+function renderSuspended() {
+    const table = document.getElementById("suspendedTable");
+    table.innerHTML = "";
+
+    if (suspended.length === 0) {
+        table.innerHTML = `
+            <tr>
+                <td colspan="5" class="empty">
+                    No suspended employees
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    suspended.forEach(employee => {
+        table.innerHTML += `
+            <tr>
+                <td>
+                    <div class="employee-cell">
+                        ${employee.photo
+                            ? `<img class="employee-avatar" src="${employee.photo}" alt="">`
+                            : ""}
+                        <span>${escapeHTML(employee.name)}</span>
+                    </div>
+                </td>
+                <td>${employee.gender === "men" ? "Male" : "Female"}</td>
+                <td>${escapeHTML(employee.suspendedReason)}</td>
+                <td>${formatTime(employee.suspendedAt)}</td>
+                <td>
+                    <button class="success"
+                        onclick="reinstateEmployee('${employee.id}')">
+                        Reinstate
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+
 // Format date and time
 
 function formatTime(timestamp) {
@@ -546,6 +645,122 @@ function formatDuration(milliseconds) {
     const minutes = totalMinutes % 60;
 
     return `${hours}h ${minutes}m`;
+}
+
+
+let draggedQueueIndex = null;
+let draggedQueueGender = null;
+
+
+function dragQueueStart(event) {
+    const row = event.currentTarget;
+    draggedQueueIndex = Number(row.dataset.index);
+    draggedQueueGender = row.dataset.gender;
+    row.classList.add("dragging");
+
+    if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = "move";
+    }
+}
+
+
+function dragQueueOver(event) {
+    event.preventDefault();
+
+    if (event.dataTransfer) {
+        event.dataTransfer.dropEffect = "move";
+    }
+}
+
+
+function dropQueueRow(event) {
+    event.preventDefault();
+
+    const targetRow = event.currentTarget;
+    const targetIndex = Number(targetRow.dataset.index);
+    const targetGender = targetRow.dataset.gender;
+
+    if (
+        draggedQueueIndex === null ||
+        draggedQueueGender !== targetGender ||
+        draggedQueueIndex === targetIndex
+    ) {
+        return;
+    }
+
+    const [employee] =
+        queues[targetGender].splice(draggedQueueIndex, 1);
+    queues[targetGender].splice(targetIndex, 0, employee);
+
+    draggedQueueIndex = null;
+    draggedQueueGender = null;
+    updateSystem();
+}
+
+
+function dragQueueEnd(event) {
+    event.currentTarget.classList.remove("dragging");
+    draggedQueueIndex = null;
+    draggedQueueGender = null;
+}
+
+
+function startTouchQueue(event) {
+    const row = event.currentTarget;
+    draggedQueueIndex = Number(row.dataset.index);
+    draggedQueueGender = row.dataset.gender;
+    row.classList.add("dragging");
+}
+
+
+function moveTouchQueue(event) {
+    if (draggedQueueIndex === null) return;
+
+    const touch = event.touches[0];
+    if (!touch) return;
+
+    const target = document.elementFromPoint(touch.clientX, touch.clientY);
+    const row = target?.closest(".draggable-row");
+
+    document.querySelectorAll(".drag-over")
+        .forEach(item => item.classList.remove("drag-over"));
+
+    if (row && row.dataset.gender === draggedQueueGender) {
+        row.classList.add("drag-over");
+    }
+
+    event.preventDefault();
+}
+
+
+function endTouchQueue(event) {
+    if (draggedQueueIndex === null) return;
+
+    const touch = event.changedTouches[0];
+    if (!touch) {
+        draggedQueueIndex = null;
+        draggedQueueGender = null;
+        return;
+    }
+
+    const target = document.elementFromPoint(touch.clientX, touch.clientY);
+    const row = target?.closest(".draggable-row");
+
+    if (row && row.dataset.gender === draggedQueueGender) {
+        const targetIndex = Number(row.dataset.index);
+
+        if (targetIndex !== draggedQueueIndex) {
+            const [employee] =
+                queues[draggedQueueGender].splice(draggedQueueIndex, 1);
+            queues[draggedQueueGender].splice(targetIndex, 0, employee);
+            updateSystem();
+        }
+    }
+
+    document.querySelectorAll(".dragging, .drag-over")
+        .forEach(item => item.classList.remove("dragging", "drag-over"));
+    draggedQueueIndex = null;
+    draggedQueueGender = null;
 }
 
 
@@ -573,7 +788,14 @@ function renderQueue(gender, tableId) {
     queues[gender].forEach((employee, index) => {
 
         table.innerHTML += `
-            <tr class="${index === 0 ? "next-worker" : ""}">
+            <tr class="${index === 0 ? "next-worker" : ""} draggable-row"
+                draggable="true"
+                data-gender="${gender}"
+                data-index="${index}"
+                ondragstart="dragQueueStart(event)"
+                ondragover="dragQueueOver(event)"
+                ondrop="dropQueueRow(event)"
+                ondragend="dragQueueEnd(event)">
 
                 <td>${index + 1}</td>
 
@@ -590,9 +812,20 @@ function renderQueue(gender, tableId) {
                     <span class="badge ${index === 0 ? "next" : "available"}">
                         ${index === 0 ? "NEXT" : "WAITING"}
                     </span>
+                    ${employee.irs && employee.irs.length
+                        ? `<span class="badge ir-badge">${employee.irs.length} IR</span>`
+                        : ""}
                 </td>
 
                 <td>
+                    <button class="secondary"
+                        onclick="fileIR('${gender}', '${employee.id}')">
+                        File IR
+                    </button>
+                    <button class="danger"
+                        onclick="suspendEmployee('${gender}', '${employee.id}')">
+                        Suspend
+                    </button>
                     <button class="danger"
                         onclick="removeEmployee('${gender}', '${employee.id}')">
                         Remove
@@ -602,6 +835,12 @@ function renderQueue(gender, tableId) {
             </tr>
         `;
 
+    });
+
+    table.querySelectorAll(".draggable-row").forEach(row => {
+        row.addEventListener("touchstart", startTouchQueue, { passive: true });
+        row.addEventListener("touchmove", moveTouchQueue, { passive: false });
+        row.addEventListener("touchend", endTouchQueue);
     });
 
 }
@@ -731,7 +970,8 @@ function updateDashboard() {
     document.getElementById("totalEmployees").textContent =
         queues.men.length +
         queues.women.length +
-        onDuty.length;
+        onDuty.length +
+        suspended.length;
 
     document.getElementById("availableMen").textContent =
         queues.men.length;
@@ -814,6 +1054,8 @@ function updateSystem() {
     renderOnDuty();
 
     renderHistory();
+
+    renderSuspended();
 }
 
 

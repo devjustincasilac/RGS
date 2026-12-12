@@ -445,6 +445,24 @@ tbody tr:hover {
     background: #dcfce7;
 }
 
+.draggable-row {
+    cursor: grab;
+    touch-action: pan-y;
+    transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.draggable-row:active {
+    cursor: grabbing;
+}
+
+.draggable-row.dragging {
+    opacity: 0.45;
+}
+
+.draggable-row.drag-over {
+    background: #fee2e2;
+}
+
 .empty {
     text-align: center;
     color: #94a3b8;
@@ -473,6 +491,12 @@ tbody tr:hover {
 .working {
     background: #fef3c7;
     color: #92400e;
+}
+
+.ir-badge {
+    margin-left: 5px;
+    background: #fee2e2;
+    color: #991b1b;
 }
 
 /* Footer */
