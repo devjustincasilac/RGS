@@ -325,6 +325,11 @@ function deployEmployees() {
     const count = Number(document.getElementById("deployCount").value);
     const truck = document.getElementById("truckNumber").value.trim();
     const hours = Number(document.getElementById("dutyHours").value);
+    const customStartValue =
+        document.getElementById("customStartTime").value;
+    const customStartTime = customStartValue
+        ? new Date(customStartValue).getTime()
+        : null;
 
     if (!Number.isInteger(count) || count < 1) {
         alert("Enter a valid number of employees.");
@@ -341,8 +346,15 @@ function deployEmployees() {
         return;
     }
 
+    if (customStartValue &&
+        (!Number.isFinite(customStartTime) ||
+         customStartTime > Date.now())) {
+        alert("Enter a valid duty start time that is not in the future.");
+        return;
+    }
+
     const selectedEmployees = queues[gender].splice(0, count);
-    const startTime = Date.now();
+    const startTime = customStartTime || Date.now();
 
     selectedEmployees.forEach(employee => {
 
