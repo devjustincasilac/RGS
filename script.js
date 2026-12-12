@@ -121,12 +121,15 @@ async function saveData() {
 
     if (SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey) {
         try {
-            await supabaseRequest("rpc/save_app_state", {
+            await supabaseRequest("app_state?on_conflict=key", {
                 method: "POST",
-                body: JSON.stringify({
-                    p_key: STATE_KEY,
-                    p_data: { queues, onDuty, history }
-                })
+                headers: {
+                    Prefer: "resolution=merge-duplicates"
+                },
+                body: JSON.stringify([{
+                    key: STATE_KEY,
+                    data: { queues, onDuty, history }
+                }])
             });
         } catch (error) {
             console.error("Could not save shared database state:", error);
@@ -165,12 +168,15 @@ async function initializeDatabase() {
                 history = sharedState.history || [];
                 saveDataToLocalStorage();
             } else {
-                await supabaseRequest("rpc/save_app_state", {
+                await supabaseRequest("app_state?on_conflict=key", {
                     method: "POST",
-                    body: JSON.stringify({
-                        p_key: STATE_KEY,
-                        p_data: { queues, onDuty, history }
-                    })
+                    headers: {
+                        Prefer: "resolution=merge-duplicates"
+                    },
+                    body: JSON.stringify([{
+                        key: STATE_KEY,
+                        data: { queues, onDuty, history }
+                    }])
                 });
             }
         } catch (error) {
