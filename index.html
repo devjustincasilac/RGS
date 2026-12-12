@@ -263,6 +263,17 @@
         RGServe Warehouse Manpower Management
     </footer>
 
+    <div id="employeeProfileModal" class="profile-modal" aria-hidden="true">
+        <div class="profile-dialog" role="dialog" aria-modal="true"
+            aria-labelledby="profileName">
+            <button class="profile-close" type="button"
+                onclick="closeEmployeeProfile()" aria-label="Close profile">
+                &#10005;
+            </button>
+            <div id="profileContent"></div>
+        </div>
+    </div>
+
     <script src="supabase-config.js"></script>
     <script src="script.js"></script>
 

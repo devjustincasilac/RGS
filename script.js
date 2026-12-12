@@ -636,7 +636,14 @@ function renderSuspended() {
                         ${employee.photo
                             ? `<img class="employee-avatar" src="${employee.photo}" alt="">`
                             : ""}
-                        <span>${escapeHTML(employee.name)}</span>
+                        <span>
+                            ${escapeHTML(employee.name)}
+                            <button class="profile-button"
+                                type="button"
+                                onclick="openEmployeeProfile('${employee.id}')">
+                                View History
+                            </button>
+                        </span>
                     </div>
                 </td>
                 <td>${employee.gender === "men" ? "Male" : "Female"}</td>
@@ -661,6 +668,133 @@ function formatTime(timestamp) {
     if (!timestamp) return "Not specified";
 
     return new Date(timestamp).toLocaleString("en-PH");
+}
+
+
+let currentProfileId = null;
+
+
+function findEmployeeById(id) {
+    const sources = [
+        ...queues.men,
+        ...queues.women,
+        ...onDuty,
+        ...history,
+        ...suspended
+    ];
+
+    return sources.find(employee => employee.id === id) || null;
+}
+
+
+function openEmployeeProfile(id, period = "all") {
+    const employee = findEmployeeById(id);
+    if (!employee) return;
+
+    currentProfileId = id;
+    const now = Date.now();
+    const periodMs = {
+        today: 24 * 3600000,
+        week: 7 * 24 * 3600000,
+        month: 30 * 24 * 3600000
+    };
+
+    const records = history.filter(record =>
+        record.id === id &&
+        (
+            period === "all" ||
+            record.timeOut &&
+            record.timeOut >= now - periodMs[period]
+        )
+    );
+
+    const totalDuration = records.reduce(
+        (total, record) => total + (record.duration || 0),
+        0
+    );
+    const undertimeCount = records.filter(record => record.undertime).length;
+    const irCount = employee.irs ? employee.irs.length : 0;
+    const suspendedRecord = suspended.find(record => record.id === id);
+
+    const recordsMarkup = records.length
+        ? records.map(record => `
+            <div class="profile-record">
+                <div>
+                    <strong>${escapeHTML(record.truck || "Unassigned")}</strong>
+                    <br><small>${formatTime(record.timeIn)}</small>
+                </div>
+                <div>
+                    <strong>${formatDuration(record.duration || 0)}</strong>
+                    <br><small>Duty duration</small>
+                </div>
+                <div>
+                    ${record.undertime
+                        ? `<strong class="danger-text">Undertime ${formatDuration(record.undertimeBy || 0)}</strong>
+                           <br><small>${escapeHTML(record.undertimeReason || "")}</small>`
+                        : `<strong>Completed 9h</strong>`}
+                </div>
+            </div>
+        `).join("")
+        : `<p class="empty">No deployment records for this period.</p>`;
+
+    document.getElementById("profileContent").innerHTML = `
+        <div class="profile-header">
+            ${employee.photo
+                ? `<img class="profile-avatar" src="${employee.photo}" alt="">`
+                : `<div class="profile-avatar"></div>`}
+            <div>
+                <h2 id="profileName">${escapeHTML(employee.name)}</h2>
+                <p>${employee.gender === "men" ? "Male" : "Female"}
+                    ${suspendedRecord ? " - Suspended" : " - Active"}
+                </p>
+            </div>
+        </div>
+
+        <div class="profile-controls">
+            <label for="profilePeriod">History period</label>
+            <select id="profilePeriod"
+                onchange="openEmployeeProfile('${id}', this.value)">
+                <option value="all" ${period === "all" ? "selected" : ""}>All time</option>
+                <option value="month" ${period === "month" ? "selected" : ""}>Last 30 days</option>
+                <option value="week" ${period === "week" ? "selected" : ""}>Last 7 days</option>
+                <option value="today" ${period === "today" ? "selected" : ""}>Today</option>
+            </select>
+        </div>
+
+        <div class="profile-summary">
+            <div class="profile-stat">
+                <strong>${records.length}</strong>
+                <span>Deployments</span>
+            </div>
+            <div class="profile-stat">
+                <strong>${formatDuration(totalDuration)}</strong>
+                <span>Total duty time</span>
+            </div>
+            <div class="profile-stat">
+                <strong>${undertimeCount}</strong>
+                <span>Undertime records</span>
+            </div>
+            <div class="profile-stat">
+                <strong>${irCount}</strong>
+                <span>IR violations</span>
+            </div>
+        </div>
+
+        <h3>Deployment Details</h3>
+        <div class="profile-records">${recordsMarkup}</div>
+    `;
+
+    const modal = document.getElementById("employeeProfileModal");
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+}
+
+
+function closeEmployeeProfile() {
+    const modal = document.getElementById("employeeProfileModal");
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+    currentProfileId = null;
 }
 
 
@@ -835,7 +969,14 @@ function renderQueue(gender, tableId) {
                         ${employee.photo
                             ? `<img class="employee-avatar" src="${employee.photo}" alt="">`
                             : ""}
-                        <span>${escapeHTML(employee.name)}</span>
+                        <span>
+                            ${escapeHTML(employee.name)}
+                            <button class="profile-button"
+                                type="button"
+                                onclick="openEmployeeProfile('${employee.id}')">
+                                View History
+                            </button>
+                        </span>
                     </div>
                 </td>
 
@@ -913,7 +1054,14 @@ function renderOnDuty() {
                         ${employee.photo
                             ? `<img class="employee-avatar" src="${employee.photo}" alt="">`
                             : ""}
-                        <span>${escapeHTML(employee.name)}</span>
+                        <span>
+                            ${escapeHTML(employee.name)}
+                            <button class="profile-button"
+                                type="button"
+                                onclick="openEmployeeProfile('${employee.id}')">
+                                View History
+                            </button>
+                        </span>
                     </div>
                 </td>
 
@@ -979,7 +1127,14 @@ function renderHistory() {
                         ${employee.photo
                             ? `<img class="employee-avatar" src="${employee.photo}" alt="">`
                             : ""}
-                        <span>${escapeHTML(employee.name)}</span>
+                        <span>
+                            ${escapeHTML(employee.name)}
+                            <button class="profile-button"
+                                type="button"
+                                onclick="openEmployeeProfile('${employee.id}')">
+                                View History
+                            </button>
+                        </span>
                     </div>
                 </td>
 
