@@ -66,6 +66,40 @@ async function logoutAdmin() {
 }
 
 
+async function refreshAdminSession() {
+    if (!adminSession?.refresh_token) {
+        throw new Error("No refresh session available.");
+    }
+
+    const response = await fetch(
+        `${SUPABASE_CONFIG.url}/auth/v1/token?grant_type=refresh_token`,
+        {
+            method: "POST",
+            headers: {
+                apikey: SUPABASE_CONFIG.anonKey,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                refresh_token: adminSession.refresh_token
+            })
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.msg || result.error_description || "Session refresh failed.");
+    }
+
+    adminSession = {
+        access_token: result.access_token,
+        refresh_token: result.refresh_token,
+        expires_at: result.expires_at
+    };
+    localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(adminSession));
+}
+
+
 async function unlockApplication() {
     if (!adminSession?.access_token) return;
 
@@ -73,9 +107,15 @@ async function unlockApplication() {
         adminSession.expires_at &&
         Date.now() >= adminSession.expires_at * 1000
     ) {
-        localStorage.removeItem(AUTH_SESSION_KEY);
-        adminSession = null;
-        return;
+        try {
+            await refreshAdminSession();
+        } catch (error) {
+            localStorage.removeItem(AUTH_SESSION_KEY);
+            adminSession = null;
+            document.getElementById("authMessage").textContent =
+                "Your session expired. Sign in again.";
+            return;
+        }
     }
 
     document.getElementById("authGate").classList.add("hidden");
