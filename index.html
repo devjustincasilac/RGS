@@ -23,15 +23,47 @@
         </div>
     </div>
 
-    <header>
-        <h1>Warehouse Manpower Management</h1>
-        <p>Employee Deployment and Rotation System</p>
-        <button type="button" onclick="logoutAdmin()">Sign Out</button>
+    <header class="app-header">
+        <div class="header-brand">
+            <button class="menu-toggle" type="button"
+                aria-label="Open navigation"
+                aria-expanded="false"
+                aria-controls="appNavigation"
+                onclick="toggleNavigation()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div>
+                <h1>RGServe</h1>
+                <p>Warehouse Manpower System</p>
+            </div>
+        </div>
+        <button class="logout-button" type="button" onclick="logoutAdmin()">
+            Sign Out
+        </button>
     </header>
+
+    <nav id="appNavigation" class="app-navigation" aria-label="Main navigation">
+        <div class="navigation-heading">
+            <strong>RGS Menu</strong>
+            <button type="button" aria-label="Close navigation"
+                onclick="toggleNavigation()">&#10005;</button>
+        </div>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#register">Register Employee</a>
+        <a href="#deploy">Deploy Employees</a>
+        <a href="#queues">Employee Queues</a>
+        <a href="#on-duty">Currently On Duty</a>
+        <a href="#history">Deployment History</a>
+    </nav>
+    <button id="navigationOverlay" class="navigation-overlay"
+        type="button" aria-label="Close navigation"
+        onclick="toggleNavigation()"></button>
 
     <main>
 
-        <div class="dashboard">
+        <div class="dashboard" id="dashboard">
             <div class="stat">
                 <p>Total Employees</p>
                 <h2 id="totalEmployees">0</h2>
@@ -53,7 +85,7 @@
             </div>
         </div>
 
-        <div class="panel">
+        <div class="panel" id="register">
             <h2>Register Employee</h2>
 
             <input type="text" id="employeeName"
@@ -84,7 +116,7 @@
             </details>
         </div>
 
-        <div class="panel">
+        <div class="panel" id="deploy">
             <h2>Deploy Employees</h2>
 
             <select id="deployGender">
@@ -110,9 +142,9 @@
             </button>
         </div>
 
-        <div class="queues">
+        <div class="queues" id="queues">
 
-            <div class="panel">
+            <div class="panel" id="on-duty">
                 <h2>Male Employee Queue</h2>
                 <table>
                     <thead>
@@ -127,7 +159,7 @@
                 </table>
             </div>
 
-            <div class="panel">
+            <div class="panel" id="history">
                 <h2>Female Employee Queue</h2>
                 <table>
                     <thead>
@@ -189,7 +221,7 @@
     </main>
 
     <footer>
-        Warehouse Manpower Management System
+        RGServe Warehouse Manpower Management
     </footer>
 
     <script src="supabase-config.js"></script>

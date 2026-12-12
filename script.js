@@ -66,6 +66,35 @@ async function logoutAdmin() {
 }
 
 
+function toggleNavigation() {
+    const navigation = document.getElementById("appNavigation");
+    const overlay = document.getElementById("navigationOverlay");
+    const toggle = document.querySelector(".menu-toggle");
+    const isOpen = navigation.classList.toggle("open");
+
+    overlay.classList.toggle("open", isOpen);
+    toggle.setAttribute("aria-expanded", String(isOpen));
+    toggle.setAttribute(
+        "aria-label",
+        isOpen ? "Close navigation" : "Open navigation"
+    );
+}
+
+
+document.querySelectorAll(".app-navigation a").forEach(link => {
+    link.addEventListener("click", () => {
+        const navigation = document.getElementById("appNavigation");
+        const overlay = document.getElementById("navigationOverlay");
+        const toggle = document.querySelector(".menu-toggle");
+
+        navigation.classList.remove("open");
+        overlay.classList.remove("open");
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-label", "Open navigation");
+    });
+});
+
+
 async function refreshAdminSession() {
     if (!adminSession?.refresh_token) {
         throw new Error("No refresh session available.");
