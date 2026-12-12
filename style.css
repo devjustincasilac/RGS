@@ -493,6 +493,23 @@ tbody tr:hover {
     color: #92400e;
 }
 
+.undertime {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.complete {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.undertime-reason {
+    margin-top: 5px;
+    max-width: 220px;
+    color: #991b1b;
+    white-space: normal;
+}
+
 .ir-badge {
     margin-left: 5px;
     background: #fee2e2;

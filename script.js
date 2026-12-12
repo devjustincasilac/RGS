@@ -433,7 +433,6 @@ function deployEmployees() {
     const gender = document.getElementById("deployGender").value;
     const count = Number(document.getElementById("deployCount").value);
     const truck = document.getElementById("truckNumber").value.trim();
-    const hours = Number(document.getElementById("dutyHours").value);
     const customStartValue =
         document.getElementById("customStartTime").value;
     const customStartTime = customStartValue
@@ -447,11 +446,6 @@ function deployEmployees() {
 
     if (count > queues[gender].length) {
         alert("Not enough available employees.");
-        return;
-    }
-
-    if (!Number.isFinite(hours) || hours < 0) {
-        alert("Enter valid duty hours.");
         return;
     }
 
@@ -470,9 +464,7 @@ function deployEmployees() {
             ...employee,
             truck: truck || "Unassigned",
             timeIn: startTime,
-            expectedEnd: hours > 0
-                ? startTime + hours * 3600000
-                : null
+            expectedEnd: startTime + 9 * 3600000
         });
 
     });
@@ -492,11 +484,36 @@ function completeDuty(id) {
     const employee = onDuty.splice(index, 1)[0];
 
     const timeOut = Date.now();
+    const dutyDuration = timeOut - employee.timeIn;
+    const standardDuration = 9 * 3600000;
+    let undertimeReason = "";
+
+    if (dutyDuration < standardDuration) {
+        undertimeReason = prompt(
+            `This duty is ${formatDuration(standardDuration - dutyDuration)} under 9 hours. Enter the reason for going home early:`
+        );
+
+        if (!undertimeReason || !undertimeReason.trim()) {
+            onDuty.splice(index, 0, employee);
+            alert("An undertime reason is required.");
+            updateSystem();
+            return;
+        }
+
+        undertimeReason = undertimeReason.trim();
+    }
 
     history.unshift({
         ...employee,
         timeOut: timeOut,
-        duration: timeOut - employee.timeIn
+        duration: dutyDuration,
+        undertime:
+            dutyDuration < standardDuration,
+        undertimeReason: undertimeReason,
+        undertimeBy:
+            dutyDuration < standardDuration
+                ? standardDuration - dutyDuration
+                : 0
     });
 
     // Return employee to the bottom of the queue
@@ -928,7 +945,7 @@ function renderHistory() {
 
         table.innerHTML = `
             <tr>
-                <td colspan="5" class="empty">
+                <td colspan="6" class="empty">
                     No deployment records
                 </td>
             </tr>
@@ -958,6 +975,13 @@ function renderHistory() {
                 <td>${formatTime(employee.timeOut)}</td>
 
                 <td>${formatDuration(employee.duration)}</td>
+
+                <td>
+                    ${employee.undertime
+                        ? `<span class="badge undertime">Undertime ${formatDuration(employee.undertimeBy)}</span>
+                           <div class="undertime-reason">${escapeHTML(employee.undertimeReason)}</div>`
+                        : `<span class="badge complete">Completed 9h</span>`}
+                </td>
 
             </tr>
         `;
